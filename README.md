@@ -126,9 +126,11 @@ Without modifying upstream BookCart, the following behaviors exist in the source
 7. **Swagger navbar icon loads externally:** Masked in visual regression snapshots so external CDN availability cannot cause false diffs.
 8. **Outdated upstream README & `DBScript/BookDB.txt`:** Upstream actually runs `.NET 9.0` + `Angular 20.1`, line 1 of `BookDB.txt` is a `Scaffold-DbContext` command, and `BookDB.txt` ships no book rows—handled in `docker/Dockerfile.bookcart` and `docker/db/init.sql`.
 9. **Column length constraints:** `UserMaster.Username`, `FirstName`, and `LastName` are `varchar(20)`; `generateUniqueUsername()` caps generated names at 20 characters.
+10. **Angular 20 / NgRx 19 peer dependency conflict:** Upstream `ClientApp/package.json` pairs `@angular/core@^20.1.2` with `@ngrx/effects@^19.0.0`, causing plain `npm install` to fail with `ERESOLVE`. `docker/Dockerfile.bookcart` installs Angular dependencies with `--legacy-peer-deps` and overrides `PublishRunWebpack` to preserve `dist/browser/` paths.
 
 ---
 
 ## Credits & License
 
 The test suite automates [AnkitSharma-007/BookCart](https://github.com/AnkitSharma-007/BookCart), licensed under the MIT License by Ankit Sharma. No upstream application source files are vendored in this repository.
+

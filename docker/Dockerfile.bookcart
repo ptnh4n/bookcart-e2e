@@ -23,8 +23,18 @@ RUN git init \
     && git fetch --depth 1 origin "${BOOKCART_COMMIT}" \
     && git checkout --detach FETCH_HEAD
 
+WORKDIR /src/BookCart/ClientApp
+RUN npm install --legacy-peer-deps \
+    && npm run build -- --configuration production
+
 WORKDIR /src/BookCart
-RUN dotnet publish BookCart.csproj -c Release -o /app/publish
+# Override upstream PublishRunWebpack so npm runs once with --legacy-peer-deps
+# (required due to upstream @ngrx/effects 19 vs @angular/core 20 peer mismatch)
+# and copy dist/browser/ preserving directory layout into wwwroot/.
+RUN printf '<Project><Target Name="PublishRunWebpack" /></Project>\n' > Directory.Build.targets \
+    && dotnet publish BookCart.csproj -c Release -o /app/publish \
+    && if [ -d ClientApp/dist/browser ]; then cp -r ClientApp/dist/browser/. /app/publish/wwwroot/; else cp -r ClientApp/dist/. /app/publish/wwwroot/; fi \
+    && test -f /app/publish/wwwroot/index.html
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
 RUN apt-get update \
@@ -48,3 +58,4 @@ HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=12 \
   CMD curl -sf http://localhost:8080/api/Book > /dev/null || exit 1
 
 ENTRYPOINT ["dotnet", "BookCart.dll"]
+
