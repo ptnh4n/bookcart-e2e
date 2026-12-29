@@ -16,12 +16,12 @@ export class BasePage {
       name: "Login",
       exact: true,
     });
-    this.cartNavButton = this.toolbar.getByRole("button", {
-      name: /shopping_cart/i,
-    });
-    this.wishlistNavButton = this.toolbar.getByRole("button", {
-      name: /favorite/i,
-    });
+    this.cartNavButton = this.toolbar
+      .locator("button")
+      .filter({ has: page.locator("mat-icon", { hasText: "shopping_cart" }) });
+    this.wishlistNavButton = this.toolbar
+      .locator("button")
+      .filter({ has: page.locator("mat-icon", { hasText: "favorite" }) });
   }
 
   async goToHome(): Promise<void> {
@@ -80,7 +80,9 @@ export class BasePage {
   }
 
   async expectCartBadgeCount(count: number): Promise<void> {
-    await expect(this.cartNavButton).toContainText(String(count));
+    await expect(
+      this.cartNavButton.locator(".mat-badge-content"),
+    ).toHaveText(String(count));
   }
 
   async expectSnackbar(message: string | RegExp): Promise<void> {

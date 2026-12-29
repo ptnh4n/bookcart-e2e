@@ -127,6 +127,8 @@ Without modifying upstream BookCart, the following behaviors exist in the source
 8. **Outdated upstream README & `DBScript/BookDB.txt`:** Upstream actually runs `.NET 9.0` + `Angular 20.1`, line 1 of `BookDB.txt` is a `Scaffold-DbContext` command, and `BookDB.txt` ships no book rows—handled in `docker/Dockerfile.bookcart` and `docker/db/init.sql`.
 9. **Column length constraints:** `UserMaster.Username`, `FirstName`, and `LastName` are `varchar(20)`; `generateUniqueUsername()` caps generated names at 20 characters.
 10. **Angular 20 / NgRx 19 peer dependency conflict:** Upstream `ClientApp/package.json` pairs `@angular/core@^20.1.2` with `@ngrx/effects@^19.0.0`, causing plain `npm install` to fail with `ERESOLVE`. `docker/Dockerfile.bookcart` installs Angular dependencies with `--legacy-peer-deps` and overrides `PublishRunWebpack` to preserve `dist/browser/` paths.
+11. **Double-slash API URLs in Angular `BookService`:** `baseURL = "/api/book/"` is concatenated with `"/GetCategoriesList"` and `"/GetSimilarBooks/{id}"`, producing `/api/book//GetCategoriesList` which returns `404` on Kestrel (ASP.NET Core does not collapse `//` in routes). `tests/e2e/search-navigation.spec.ts` normalizes `/api/book//` via `page.route` (still hitting the real backend) so category filtering can be verified end-to-end.
+12. **Search `<form>` native submit on Enter in Chromium:** `search.component.html` binds `(keydown.enter)="searchBooks()"` inside a `<form>` without preventing default submission, causing Chromium to reload `/` on Enter. Autocomplete selection works across all three browsers; search result and empty-state rendering are covered via direct `/search?item=...` navigation alongside autocomplete tests.
 
 ---
 

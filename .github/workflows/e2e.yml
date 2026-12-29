@@ -77,7 +77,7 @@ jobs:
             npx playwright test --project=api --project=chromium --project=firefox --project=webkit --project=visual ${UPDATE_FLAG}
 
       - name: Upload updated visual baselines
-        if: inputs.update_snapshots == true
+        if: always() && inputs.update_snapshots == true
         uses: actions/upload-artifact@v4
         with:
           name: visual-baselines
