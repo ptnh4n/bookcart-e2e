@@ -1,0 +1,50 @@
+# Multi-stage build for upstream AnkitSharma-007/BookCart (MIT License)
+# Pinned commit ensures reproducible local and CI test runs.
+
+FROM node:22-bookworm-slim AS node-toolchain
+
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+ARG BOOKCART_REPO=https://github.com/AnkitSharma-007/BookCart.git
+ARG BOOKCART_COMMIT=a395eeb645e4272a8dd930e9d6de962331701f06
+
+# Copy Node.js 22 toolchain so BookCart.csproj's PublishRunWebpack target can build Angular 20
+COPY --from=node-toolchain /usr/local/bin/node /usr/local/bin/node
+COPY --from=node-toolchain /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+RUN git init \
+    && git remote add origin "${BOOKCART_REPO}" \
+    && git fetch --depth 1 origin "${BOOKCART_COMMIT}" \
+    && git checkout --detach FETCH_HEAD
+
+WORKDIR /src/BookCart
+RUN dotnet publish BookCart.csproj -c Release -o /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS runtime
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY --from=build /app/publish .
+
+# Ensure the Upload folder exists and is writable by the non-root ASP.NET user
+RUN mkdir -p /app/wwwroot/Upload \
+    && chown -R "${APP_UID:-1654}:${APP_UID:-1654}" /app/wwwroot/Upload
+
+ENV ASPNETCORE_URLS=http://+:8080
+ENV ASPNETCORE_ENVIRONMENT=Development
+
+EXPOSE 8080
+USER ${APP_UID:-1654}
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=12 \
+  CMD curl -sf http://localhost:8080/api/Book > /dev/null || exit 1
+
+ENTRYPOINT ["dotnet", "BookCart.dll"]

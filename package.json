@@ -1,0 +1,30 @@
+{
+  "name": "bookcart-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "End-to-end, API, cross-browser, and visual regression test suite for BookCart using Playwright and TypeScript.",
+  "scripts": {
+    "stack:up": "docker compose -f docker/docker-compose.yml up -d --build --wait",
+    "stack:down": "docker compose -f docker/docker-compose.yml down -v",
+    "stack:logs": "docker compose -f docker/docker-compose.yml logs -f bookcart-app",
+    "typecheck": "tsc --noEmit",
+    "test:api": "playwright test --project=api",
+    "test:e2e": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:visual": "playwright test --project=visual",
+    "test:visual:update": "playwright test --project=visual --update-snapshots",
+    "test:visual:docker": "node scripts/run-playwright-docker.mjs --project=visual",
+    "test:visual:update:docker": "node scripts/run-playwright-docker.mjs --project=visual --update-snapshots",
+    "test:all": "playwright test",
+    "test:all:docker": "node scripts/run-playwright-docker.mjs",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.0",
+    "@types/node": "^22.15.0",
+    "dotenv": "^16.5.0",
+    "typescript": "^5.8.3"
+  }
+}
