@@ -36,9 +36,11 @@ export class RegisterPage extends BasePage {
    * (no fixed sleeps despite the app's internal ~2s debounce).
    */
   async fillUsernameAndWaitForCheck(username: string): Promise<boolean> {
+    const expectedPath =
+      `/api/user/validateusername/${encodeURIComponent(username)}`.toLowerCase();
     const checkPromise = this.page.waitForResponse(
       (res) =>
-        res.url().includes(`/api/User/validateUserName/${encodeURIComponent(username)}`) &&
+        res.url().toLowerCase().includes(expectedPath) &&
         res.request().method() === "GET",
     );
     await this.usernameInput.fill(username);
@@ -70,7 +72,8 @@ export class RegisterPage extends BasePage {
 
     const registerResponse = this.page.waitForResponse(
       (res) =>
-        res.url().endsWith("/api/User") && res.request().method() === "POST",
+        res.url().toLowerCase().replace(/\/$/, "").endsWith("/api/user") &&
+        res.request().method() === "POST",
     );
     await this.submitButton.click();
     const res = await registerResponse;
@@ -78,3 +81,4 @@ export class RegisterPage extends BasePage {
     await expect(this.page).toHaveURL(/\/login$/);
   }
 }
+

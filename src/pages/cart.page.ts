@@ -37,15 +37,19 @@ export class CartPage extends BasePage {
     return this.cartRows.filter({ hasText: title });
   }
 
+  private iconButton(row: Locator, iconName: string): Locator {
+    return row
+      .locator("button")
+      .filter({ has: this.page.locator("mat-icon", { hasText: iconName }) });
+  }
+
   async incrementQuantity(title: string): Promise<void> {
     const responsePromise = this.page.waitForResponse(
       (res) =>
-        res.url().includes("/api/ShoppingCart/AddToCart/") &&
+        res.url().toLowerCase().includes("/api/shoppingcart/addtocart/") &&
         res.request().method() === "POST",
     );
-    await this.rowForBook(title)
-      .getByRole("button", { name: /add_circle/i })
-      .click();
+    await this.iconButton(this.rowForBook(title), "add_circle").click();
     const res = await responsePromise;
     expect(res.status()).toBe(200);
   }
@@ -53,12 +57,10 @@ export class CartPage extends BasePage {
   async decrementQuantity(title: string): Promise<void> {
     const responsePromise = this.page.waitForResponse(
       (res) =>
-        res.url().includes("/api/ShoppingCart/") &&
+        res.url().toLowerCase().includes("/api/shoppingcart/") &&
         res.request().method() === "PUT",
     );
-    await this.rowForBook(title)
-      .getByRole("button", { name: /remove_circle/i })
-      .click();
+    await this.iconButton(this.rowForBook(title), "remove_circle").click();
     const res = await responsePromise;
     expect(res.status()).toBe(200);
   }
@@ -66,12 +68,10 @@ export class CartPage extends BasePage {
   async removeItem(title: string): Promise<void> {
     const responsePromise = this.page.waitForResponse(
       (res) =>
-        res.url().match(/\/api\/ShoppingCart\/\d+\/\d+$/) !== null &&
+        /\/api\/shoppingcart\/\d+\/\d+$/i.test(res.url()) &&
         res.request().method() === "DELETE",
     );
-    await this.rowForBook(title)
-      .getByRole("button", { name: /delete/i })
-      .click();
+    await this.iconButton(this.rowForBook(title), "delete").click();
     const res = await responsePromise;
     expect(res.status()).toBe(200);
   }
@@ -79,7 +79,7 @@ export class CartPage extends BasePage {
   async clearCart(): Promise<void> {
     const responsePromise = this.page.waitForResponse(
       (res) =>
-        res.url().match(/\/api\/ShoppingCart\/\d+$/) !== null &&
+        /\/api\/shoppingcart\/\d+$/i.test(res.url()) &&
         res.request().method() === "DELETE",
     );
     await this.clearCartButton.click();
@@ -96,7 +96,7 @@ export class CartPage extends BasePage {
 
   async expectDecrementDisabled(title: string): Promise<void> {
     await expect(
-      this.rowForBook(title).getByRole("button", { name: /remove_circle/i }),
+      this.iconButton(this.rowForBook(title), "remove_circle"),
     ).toBeDisabled();
   }
 
@@ -106,3 +106,4 @@ export class CartPage extends BasePage {
     return (await this.page.locator("app-shoppingcart").innerText()).trim();
   }
 }
+

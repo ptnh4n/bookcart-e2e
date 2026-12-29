@@ -47,7 +47,7 @@ export class BookDetailsPage extends BasePage {
   async addToCart(): Promise<void> {
     const addResponse = this.page.waitForResponse(
       (res) =>
-        res.url().includes("/api/ShoppingCart/AddToCart/") &&
+        res.url().toLowerCase().includes("/api/shoppingcart/addtocart/") &&
         res.request().method() === "POST",
     );
     await this.addToCartButton.click();
@@ -61,3 +61,4 @@ function pageMetadataRow(page: Page, label: string): Locator {
     .locator("app-book-details table tbody tr")
     .filter({ has: page.locator("strong", { hasText: label }) });
 }
+

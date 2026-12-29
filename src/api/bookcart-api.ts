@@ -75,29 +75,40 @@ export class BookCartApi {
   }
 
   /**
-   * Registers a user via API and retries login briefly to tolerate BookCart's
-   * upstream unawaited `RegisterUser` Task in UserController.Post.
+   * Registers a user via API and retries when upstream BookCart drops the write.
+   * Upstream `UserController.Post` calls `_userService.RegisterUser(user)` without `await`,
+   * so the scoped EF Core `DbContext` may be disposed before `SaveChangesAsync()` completes.
    */
   async registerAndLogin(
     payload: RegistrationPayload,
   ): Promise<LoginResponseDto> {
-    const regRes = await this.registerUser(payload);
-    if (!regRes.ok()) {
-      throw new Error(
-        `Registration failed for ${payload.username}: HTTP ${regRes.status()}`,
-      );
+    let lastStatus = 0;
+
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const regRes = await this.registerUser(payload);
+      if (!regRes.ok()) {
+        throw new Error(
+          `Registration failed for ${payload.username}: HTTP ${regRes.status()}`,
+        );
+      }
+
+      for (let poll = 0; poll < 6; poll++) {
+        const loginRes = await this.login(payload.username, payload.password);
+        lastStatus = loginRes.status();
+        if (loginRes.ok()) {
+          return (await loginRes.json()) as LoginResponseDto;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+
+      // Only retry POST /api/User if the username was never persisted (still available)
+      const checkRes = await this.validateUserName(payload.username);
+      const stillAvailable = checkRes.ok() && (await checkRes.json()) === true;
+      if (!stillAvailable) {
+        break;
+      }
     }
 
-    const deadline = Date.now() + 8_000;
-    let lastStatus = 0;
-    while (Date.now() < deadline) {
-      const loginRes = await this.login(payload.username, payload.password);
-      lastStatus = loginRes.status();
-      if (loginRes.ok()) {
-        return (await loginRes.json()) as LoginResponseDto;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
     throw new Error(
       `User ${payload.username} registered but login kept returning HTTP ${lastStatus}`,
     );
@@ -234,3 +245,4 @@ export class BookCartApi {
     });
   }
 }
+

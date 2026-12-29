@@ -45,3 +45,4 @@ test.describe("Auth & User API", () => {
     expect((await api.registerUser(mismatch)).status()).toBe(400);
   });
 });
+

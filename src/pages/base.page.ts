@@ -88,3 +88,4 @@ export class BasePage {
     await expect(snackbar).toBeVisible();
   }
 }
+

@@ -68,3 +68,4 @@ test.describe("Visual Regression Suite", () => {
     });
   });
 });
+

@@ -45,7 +45,7 @@ export class CheckoutPage extends BasePage {
   async placeOrder(): Promise<void> {
     const checkoutResponse = this.page.waitForResponse(
       (res) =>
-        res.url().includes("/api/CheckOut/") &&
+        res.url().toLowerCase().includes("/api/checkout/") &&
         res.request().method() === "POST",
     );
     await this.placeOrderButton.click();
@@ -54,3 +54,4 @@ export class CheckoutPage extends BasePage {
     await expect(this.page).toHaveURL(/\/myorders$/);
   }
 }
+

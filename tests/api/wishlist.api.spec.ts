@@ -48,3 +48,4 @@ test.describe("Wishlist API", () => {
     expect(getAfterClear).toHaveLength(0);
   });
 });
+

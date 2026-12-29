@@ -4,3 +4,4 @@ export const ENV = {
   adminUsername: process.env.ADMIN_USERNAME ?? "adminuser",
   adminPassword: process.env.ADMIN_PASSWORD ?? "qwerty",
 } as const;
+

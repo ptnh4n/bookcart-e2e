@@ -31,3 +31,4 @@ export class OrdersPage extends BasePage {
     await this.searchInput.fill(query);
   }
 }
+

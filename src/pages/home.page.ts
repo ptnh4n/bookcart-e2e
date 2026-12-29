@@ -18,13 +18,15 @@ export class HomePage extends BasePage {
   }
 
   async goto(): Promise<void> {
-    const booksResponse = this.page.waitForResponse(
-      (res) =>
-        res.url().includes("/api/Book") &&
-        !res.url().includes("GetCategoriesList") &&
-        !res.url().includes("GetSimilarBooks") &&
-        res.request().method() === "GET",
-    );
+    const booksResponse = this.page.waitForResponse((res) => {
+      const url = res.url().toLowerCase();
+      return (
+        url.includes("/api/book") &&
+        !url.includes("getcategorieslist") &&
+        !url.includes("getsimilarbooks") &&
+        res.request().method() === "GET"
+      );
+    });
     await this.page.goto("/");
     const res = await booksResponse;
     expect(res.status()).toBe(200);
@@ -57,7 +59,7 @@ export class HomePage extends BasePage {
   async addBookToCart(title: string): Promise<void> {
     const addResponse = this.page.waitForResponse(
       (res) =>
-        res.url().includes("/api/ShoppingCart/AddToCart/") &&
+        res.url().toLowerCase().includes("/api/shoppingcart/addtocart/") &&
         res.request().method() === "POST",
     );
     await this.cardForBook(title)
@@ -78,3 +80,4 @@ export class HomePage extends BasePage {
     return titles;
   }
 }
+

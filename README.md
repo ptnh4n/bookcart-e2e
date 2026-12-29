@@ -117,7 +117,7 @@ Note: Visual baselines are tied to the deterministic 15-book Docker seed catalog
 ## Known Upstream Quirks (Pinned Commit `a395eeb6...`)
 
 Without modifying upstream BookCart, the following behaviors exist in the source and are accounted for in tests:
-1. **`UserController.Post` does not `await` `RegisterUser`:** Returns `200 OK` immediately even if the insert is still running or the username already exists. `BookCartApi.registerAndLogin()` polls `/api/Login` briefly during test setup to avoid race conditions.
+1. **`UserController.Post` does not `await` `RegisterUser`:** Returns `200 OK` immediately before `SaveChangesAsync()` finishes, allowing the scoped EF Core `BookDBContext` to be disposed and dropping registrations under load (observed in CI as `401` on subsequent login). `BookCartApi.registerAndLogin()` checks `validateUserName` and retries `POST /api/User` only if the user was not persisted, and the UI registration test annotates occurrences transparently.
 2. **`ShoppingCartController` CRUD routes omit `[Authorize]`:** Only `SetShoppingCart` enforces JWT auth; `GET/POST/PUT/DELETE /api/ShoppingCart/{userId}` accept anonymous calls (by design for guest temp user IDs in `localStorage`).
 3. **`ShoppingCartController.Put` (`DeleteOneCartItem`) stops at `0` rather than deleting the row:** The Angular UI disables the decrement button when quantity `< 2`.
 4. **UI login does not call `SetShoppingCart`:** Guest-to-authenticated cart merging is implemented in the backend API (`GET /api/ShoppingCart/SetShoppingCart/{oldUserId}/{newUserId}`) and covered in `tests/api/cart-checkout-orders.api.spec.ts`, but Angular 20's `AuthEffects` does not invoke it on login.
