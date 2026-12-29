@@ -2,7 +2,7 @@
 
 Automated end-to-end (E2E), API, cross-browser, and visual regression test suite for the **BookCart** online bookstore built with **Playwright** and **TypeScript**.
 
-- **Project page URL:** _TBD — replace with the exact roadmap.sh project page URL copied from the Start Building dialog_
+- **Project page URL:** https://roadmap.sh/projects/e2e-test-ecommerce-app
 - **Target application:** Self-hosted [AnkitSharma-007/BookCart](https://github.com/AnkitSharma-007/BookCart) (pinned commit `a395eeb645e4272a8dd930e9d6de962331701f06`, MIT License)
 - **Why Dockerized?** The brief's public URL (`https://bookcart.azurewebsites.net/`) returned `NXDOMAIN` from Azure's authoritative DNS (`ns1-224.azure-dns.com`) during setup, and the upstream repo lists no official mirror. Self-hosting BookCart in Docker provides a reproducible, deterministic environment with real SQL Server persistence, while keeping `BASE_URL` configurable if the live site returns.
 
